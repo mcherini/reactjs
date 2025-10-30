@@ -1,67 +1,49 @@
 import { useState } from "react";
-import { useCart } from "../context/CartContext";
-import { doc, updateDoc } from "firebase/firestore";
-import { db } from "../firebase/config";
 
 export default function ItemDetail({ item }) {
-  const { addItem } = useCart();
-  const [quantity, setQuantity] = useState(1);
-  const [updating, setUpdating] = useState(false);
-
-  const handleAddToCart = async () => {
-    if (quantity > item.stock) {
-      alert("No hay suficiente stock disponible");
-      return;
-    }
-
-    const newStock = item.stock - quantity;
-    const docRef = doc(db, "products", item.id);
-
-    try {
-      setUpdating(true);
-      await updateDoc(docRef, { stock: newStock });
-      addItem(item, quantity);
-      alert("Producto agregado al carrito");
-      item.stock = newStock;
-    } catch (error) {
-      console.error("Error actualizando stock:", error);
-    } finally {
-      setUpdating(false);
-    }
-  };
+  const [qty, setQty] = useState(1);
+  const inc = () => setQty((q) => Math.min(q + 1, item.stock));
+  const dec = () => setQty((q) => Math.max(1, q - 1));
 
   return (
-    <div style={{ padding: 16 }}>
-      <h2>{item.title}</h2>
-      <p>Precio: ${item.price.toLocaleString()}</p>
-      <p>{item.description}</p>
-      <p>Stock disponible: {item.stock}</p>
+    <div style={{ padding: 16, textAlign: "center" }}>
+      {item.imageUrl && (
+        <img
+          src={item.imageUrl}
+          alt={item.title}
+          style={{
+            width: 320,
+            borderRadius: 12,
+            marginBottom: 16,
+            objectFit: "cover",
+          }}
+        />
+      )}
 
-      <div style={{ marginTop: 16 }}>
-        <label>
-          Cantidad:
-          <input
-            type="number"
-            min="1"
-            max={item.stock}
-            value={quantity}
-            onChange={(e) => setQuantity(Number(e.target.value))}
-            style={{ width: 60, marginLeft: 8 }}
-          />
-        </label>
+      <h2>{item.title}</h2>
+      <p style={{ fontSize: 18 }}>${item.price.toLocaleString()}</p>
+      {item.description && (
+        <p style={{ maxWidth: 400, margin: "8px auto", fontSize: 15 }}>
+          {item.description}
+        </p>
+      )}
+      <p>Stock: {item.stock}</p>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 8,
+          marginTop: 12,
+        }}
+      >
+        <button onClick={dec}>-</button>
+        <span>{qty}</span>
+        <button onClick={inc}>+</button>
       </div>
 
-      {item.stock > 0 ? (
-        <button
-          onClick={handleAddToCart}
-          disabled={updating}
-          style={{ marginTop: 16 }}
-        >
-          {updating ? "Actualizando..." : "Agregar al carrito"}
-        </button>
-      ) : (
-        <p style={{ color: "red" }}>Sin stock</p>
-      )}
+      <button style={{ marginTop: 12 }}>Agregar al carrito</button>
     </div>
   );
 }
