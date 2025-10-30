@@ -23,7 +23,6 @@ export default function ItemList({ items }) {
             textAlign: "center",
           }}
         >
-          {/* ✅ Imagen desde Firestore (Imgur) */}
           {p.imageUrl && (
             <img
               src={p.imageUrl}
