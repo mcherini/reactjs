@@ -1,9 +1,24 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useCart } from "../context/CartContext";
 
 export default function ItemDetail({ item }) {
+  const { addItem } = useCart();
   const [qty, setQty] = useState(1);
-  const inc = () => setQty((q) => Math.min(q + 1, item.stock));
+  const [stock, setStock] = useState(item.stock ?? 0);
+
+  useEffect(() => {
+    setStock(item.stock ?? 0);
+    setQty(1);
+  }, [item?.id, item?.stock]);
+
+  const inc = () => setQty((q) => Math.min(q + 1, stock));
   const dec = () => setQty((q) => Math.max(1, q - 1));
+
+  const handleAdd = async () => {
+    if (!item?.id || stock <= 0 || qty <= 0) return;
+    await addItem(item, qty);
+    setQty(1);
+  };
 
   return (
     <div style={{ padding: 16, textAlign: "center" }}>
@@ -19,7 +34,6 @@ export default function ItemDetail({ item }) {
           }}
         />
       )}
-
       <h2>{item.title}</h2>
       <p style={{ fontSize: 18 }}>${item.price.toLocaleString()}</p>
       {item.description && (
@@ -27,8 +41,7 @@ export default function ItemDetail({ item }) {
           {item.description}
         </p>
       )}
-      <p>Stock: {item.stock}</p>
-
+      <p>Stock: {stock}</p>
       <div
         style={{
           display: "flex",
@@ -38,12 +51,21 @@ export default function ItemDetail({ item }) {
           marginTop: 12,
         }}
       >
-        <button onClick={dec}>-</button>
+        <button onClick={dec} disabled={qty <= 1 || stock <= 0}>
+          -
+        </button>
         <span>{qty}</span>
-        <button onClick={inc}>+</button>
+        <button onClick={inc} disabled={qty >= stock || stock <= 0}>
+          +
+        </button>
       </div>
-
-      <button style={{ marginTop: 12 }}>Agregar al carrito</button>
+      <button
+        style={{ marginTop: 12 }}
+        onClick={handleAdd}
+        disabled={stock === 0}
+      >
+        Agregar al carrito
+      </button>
     </div>
   );
 }
